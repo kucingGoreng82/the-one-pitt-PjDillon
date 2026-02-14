@@ -4,14 +4,13 @@
  */
 package movement;
 
-import java.util.Random;
-
 import core.Coord;
 import core.DTNSim;
 import core.ModuleCommunicationBus;
 import core.Settings;
 import core.SimClock;
 import core.SimError;
+import java.util.Random;
 
 /**
  * <P>Superclass for all movement models. All subclasses must contain at least a 
@@ -249,6 +248,10 @@ public abstract class MovementModel {
 	 * @return A new movement model with the same settings as this model
 	 */
 	public abstract MovementModel replicate();
+
+	public boolean wantDrawTail(){
+		return false;
+	}
 	
 	/**
 	 * Resets all static fields to default values

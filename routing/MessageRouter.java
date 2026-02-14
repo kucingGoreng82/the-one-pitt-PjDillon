@@ -522,22 +522,43 @@ public abstract class MessageRouter {
 	 * @return -1 if the first message should come first, 1 if the second 
 	 *          message should come first, or 0 if the ordering isn't defined
 	 */
+	// protected int compareByQueueMode(Message m1, Message m2) {
+	// 	switch (sendQueueMode) {
+	// 	case Q_MODE_RANDOM:
+	// 		/* return randomly (enough) but consistently -1, 0 or 1 */
+	// 		return (m1.hashCode()/2 + m2.hashCode()/2) % 3 - 1; 
+	// 	case Q_MODE_FIFO:
+	// 		double diff = m1.getReceiveTime() - m2.getReceiveTime();
+	// 		if (diff == 0) {
+	// 			return 0;
+	// 		}
+	// 		return (diff < 0 ? -1 : 1);
+	// 	/* add more queue modes here */
+	// 	default:
+	// 		throw new SimError("Unknown queue mode " + sendQueueMode);
+	// 	}
+	// }
+
 	protected int compareByQueueMode(Message m1, Message m2) {
-		switch (sendQueueMode) {
-		case Q_MODE_RANDOM:
-			/* return randomly (enough) but consistently -1, 0 or 1 */
-			return (m1.hashCode()/2 + m2.hashCode()/2) % 3 - 1; 
-		case Q_MODE_FIFO:
-			double diff = m1.getReceiveTime() - m2.getReceiveTime();
-			if (diff == 0) {
-				return 0;
-			}
-			return (diff < 0 ? -1 : 1);
-		/* add more queue modes here */
-		default:
-			throw new SimError("Unknown queue mode " + sendQueueMode);
-		}
-	}
+        switch (sendQueueMode) {
+            case Q_MODE_RANDOM:
+                /* return randomly (enough) but consistently -1, 0 or 1 */
+                int hash_diff = m1.hashCode() - m2.hashCode();
+                if (hash_diff == 0) {
+                    return 0;
+                }
+                return (hash_diff < 0 ? -1 : 1);
+            case Q_MODE_FIFO:
+                double diff = m1.getReceiveTime() - m2.getReceiveTime();
+                if (diff == 0) {
+                    return 0;
+                }
+                return (diff < 0 ? -1 : 1);
+            /* add more queue modes here */
+            default:
+                throw new SimError("Unknown queue mode " + sendQueueMode);
+        }
+    }
 	
 	/**
 	 * Returns routing information about this router.

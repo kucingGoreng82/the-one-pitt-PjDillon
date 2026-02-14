@@ -295,7 +295,7 @@ public class DecisionEngineRouter extends ActiveRouter
 		}
 	}*/
 	
-	protected void doExchange(Connection con, DTNHost otherHost)
+	protected void doExchange(Connection con, DTNHost otherHost) //untuk inisialisasi koneksi + pertukaran data
 	{
 		conStates.put(con, 1);
 		decider.doExchangeForNewConnection(con, otherHost);
@@ -307,7 +307,7 @@ public class DecisionEngineRouter extends ActiveRouter
 	 * 
 	 * @param con Connection on which the exchange was performed
 	 */
-	protected void didExchange(Connection con)
+	protected void didExchange(Connection con) // hanya update status koneksi
 	{
 		conStates.put(con, 1);
 	}
@@ -344,6 +344,15 @@ public class DecisionEngineRouter extends ActiveRouter
 	@Override
 	public int receiveMessage(Message m, DTNHost from)
 	{
+		/* kondisi 1 mengecek apkah pesan pernah di terima oleh host tujuan
+		 * kondisi 2, jika tombstoning aktif & ID pesan (m.getId()) ada dalam daftar tombstone
+		 * tombstone merupakan penanda bahwa pesan ini sudah tidak perlu untuk di proses lgi
+		 * maka, kembalikan return pesan di tolak karena sudah terkirim
+		 * 
+		 * return super.receiveMessage(m, from);
+		 * jika pesan blm pernah terkirim dan bukan tombstone, memanggil method receivedMessage
+		 * dari parent class, yang pada return value nya akan bergantung pd implementasi parent class
+		 */
 		if(isDeliveredMessage(m) || (tombstoning && tombstones.contains(m.getId())))
 			return DENIED_DELIVERED;
 			
@@ -353,6 +362,7 @@ public class DecisionEngineRouter extends ActiveRouter
 	@Override
 	public Message messageTransferred(String id, DTNHost from)
 	{
+		//mengambil pesan dari incoming buffer berdasarkan ID dan menghapusnya dari buffer
 		Message incoming = removeFromIncomingBuffer(id, from);
 	
 		if (incoming == null) {
@@ -360,7 +370,7 @@ public class DecisionEngineRouter extends ActiveRouter
 					"buffer of " + getHost());
 		}
 		
-		incoming.setReceiveTime(SimClock.getTime());
+		incoming.setReceiveTime(SimClock.getTime()); 
 		
 		Message outgoing = incoming;
 		for (Application app : getApplications(incoming.getAppID())) {
@@ -370,12 +380,16 @@ public class DecisionEngineRouter extends ActiveRouter
 			if (outgoing == null) break; // Some app wanted to drop the message
 		}
 		
-		Message aMessage = (outgoing==null)?(incoming):(outgoing);
+		Message aMessage = (outgoing==null)?(incoming):(outgoing); //memilih pesan yg akan di proses
 		
-		boolean isFinalRecipient = decider.isFinalDest(aMessage, getHost());
+		boolean isFinalRecipient = decider.isFinalDest(aMessage, getHost());  //apakh host saat ini tujuan akhisr pesan
 		boolean isFirstDelivery =  isFinalRecipient && 
-			!isDeliveredMessage(aMessage);
+			!isDeliveredMessage(aMessage); //apakah ini pengiriman pertama ke tujuan akhir
 		
+			/* jika pesan tidak di drop (outgoing!!= null) dan decider mengizinkan penyimpana
+			 * maka pesan akan di simpan ke buffer (addToMessage)
+			 * lalu mencari koneksi untuk meneruskan pesan
+			 */
 		if (outgoing!=null && decider.shouldSaveReceivedMessage(aMessage, getHost())) 
 		{
 			// not the final recipient and app doesn't want to drop the message
@@ -390,13 +404,13 @@ public class DecisionEngineRouter extends ActiveRouter
 		{
 			this.deliveredMessages.put(id, aMessage);
 		}
-		
-		for (MessageListener ml : this.mListeners) {
+		 
+		for (MessageListener ml : this.mListeners) { //memberitau ke semua listener bahwa pesan telah di transfer
 			ml.messageTransferred(aMessage, from, getHost(),
 					isFirstDelivery);
 		}
 		
-		return aMessage;
+		return aMessage; //mengembalikan pesan yang diproses (asli atau modifikasi)
 	}
 
 	@Override
@@ -471,7 +485,11 @@ public class DecisionEngineRouter extends ActiveRouter
 		for(Connection c : getHost()) 
 		//for(Connection c : getConnections())
 		{
-			DTNHost other = c.getOtherNode(getHost());
+			DTNHost other = c.getOtherNode(getHost()); //mendapatkan node lain dari koneksi
+			/* kondisi 1 memastikan pesna tidak di kirim kembali ke pengirim asli
+			 *  kondisi 2 memanggil routingDecisionEngine (decider) untuk memustukan apak pesan m boleh 
+			 * untuk dikirim ke orther
+			 */
 			if(other != from && decider.shouldSendMessageToHost(m, other))
 			{
 				if(m.getId().equals("M14"))

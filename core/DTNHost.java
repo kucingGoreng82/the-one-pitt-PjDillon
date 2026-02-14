@@ -515,4 +515,8 @@ public class DTNHost implements Comparable<DTNHost>, Iterable<Connection> {
 		return new ConnectionIterator(this);
 	}
 
+	public MovementModel getMovement(){
+		return this.movement;
+	}
+
 }

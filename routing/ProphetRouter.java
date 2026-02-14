@@ -262,7 +262,20 @@ public class ProphetRouter extends ActiveRouter {
 					getOtherNode(getHost()).getRouter()).getPredFor(
 					tuple2.getKey().getTo());
 
-			// bigger probability should come first
+			// int cmp = Double.compare(p1, p2);
+
+			// // bigger probability should come first
+			// if (cmp == 0) {
+			// 	/* equal probabilities -> let queue mode decide */
+			// 	return compareByQueueMode(tuple1.getKey(), tuple2.getKey());
+			// }
+			// // else if (p2-p1 < 0) {
+			// // 	return -1;
+			// // }
+			// // else {
+			// // 	return 1;
+			// // }
+			// return cmp;
 			if (p2-p1 == 0) {
 				/* equal probabilities -> let queue mode decide */
 				return compareByQueueMode(tuple1.getKey(), tuple2.getKey());

@@ -4,18 +4,17 @@
  */
 package gui;
 
+import core.Coord;
+import core.SimClock;
 import gui.playfield.PlayField;
-
 import java.awt.FlowLayout;
 import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.event.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
-
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -27,9 +26,7 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
-
-import core.Coord;
-import core.SimClock;
+import javax.swing.event.*;
 
 /**
  * GUI's control panel
@@ -287,7 +284,7 @@ public class GUIControls extends JPanel implements ActionListener, ChangeListene
 		SpinnerNumberModel model = 
 			(SpinnerNumberModel)this.zoomSelector.getModel();
 		double curZoom = model.getNumber().doubleValue();
-		Number newValue = new Double(curZoom + model.getStepSize().
+		Number newValue = Double.valueOf(curZoom + model.getStepSize().
 				doubleValue() * delta * curZoom * 100); 
 		
 		if (newValue.doubleValue() < ZOOM_MIN) {

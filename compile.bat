@@ -1,8 +1,10 @@
-javac -extdirs lib/ core/*.java
-javac -extdirs lib/ movement/*.java
-javac -extdirs lib/ report/*.java
-javac -extdirs lib/ routing/*.java
-javac -extdirs lib/ gui/*.java
-javac -extdirs lib/ input/*.java
-javac -extdirs lib/ applications/*.java
-javac -extdirs lib/ interfaces/*.java
+@REM javac -extdirs lib/ core/*.java
+@REM javac -extdirs lib/ movement/*.java
+@REM javac -extdirs lib/ report/*.java
+@REM javac -extdirs lib/ routing/*.java
+@REM javac -extdirs lib/ gui/*.java
+@REM javac -extdirs lib/ input/*.java
+@REM javac -extdirs lib/ applications/*.java
+@REM javac -extdirs lib/ interfaces/*.java
+
+javac -cp "lib/*;." core/*.java movement/*.java report/*.java routing/*.java gui/*.java input/*.java applications/*.java interfaces/*.java

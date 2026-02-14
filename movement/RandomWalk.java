@@ -56,24 +56,36 @@ public class RandomWalk extends MovementModel implements SwitchableMovement {
 		Coord c = null;
 		while (true) {
 			
-			double angle = rng.nextDouble() * 2 * Math.PI;
+			double angle = rng.nextDouble() * 2 * Math.PI; //menghasilkan sudut acak dalam radian
 			double distance = minDistance + rng.nextDouble() * 
-				(maxDistance - minDistance);
+				(maxDistance - minDistance); //menghasilkan jarak acak antara minDistance dan MaxDistance
 			
-			double x = lastWaypoint.getX() + distance * Math.cos(angle);
+			/* menghitung koordinat baru menggunaakn trigonometri
+			 * (cos untuk x, sin untuk y) 
+			 * posisi baru = posisi terakhir + (distance x arah sudut angel)
+			 */
+			double x = lastWaypoint.getX() + distance * Math.cos(angle); 
 			double y = lastWaypoint.getY() + distance * Math.sin(angle);
 		
 			c = new Coord(x,y);
 			
+			/* jika x dan y berada dalam area valid (0 < x < maxX, 0 < y < masY), keluar dari loop
+			 * jika tidak, loop akan terus berjalan
+			 */
 			if (x > 0 && y > 0 && x < maxX && y < maxY) {
 				break;
 			}
 		}
 		
-		p.addWaypoint(c);
+		p.addWaypoint(c); //menambahkan koordinat baru (c) ke dalam path
 		
-		this.lastWaypoint = c;
-		return p;
+		this.lastWaypoint = c; //menyimpan koordinat terakhir untuk di gunakan dalam iterasi berikutnya
+		/* mengembalikan object path yang berisi 
+		 * 1. titik awal (lastWayPoint.clone())
+		 * 2. Titik tujuan baru (c)
+		 * 3. kecepatan gerak (generatedSepeed())
+		 */
+		return p; 
 	}
 	
 	@Override

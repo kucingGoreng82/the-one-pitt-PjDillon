@@ -17,12 +17,14 @@ import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
+import movement.MovementModel;
 import movement.Path;
 import ui.DTNSimUI;
 import core.Coord;
 import core.DTN2Manager;
 import core.DTNHost;
 import core.SimClock;
+import gui.playfield.NodeTrails;
 
 /**
  * Graphical User Interface for simulator
@@ -75,6 +77,14 @@ public class DTNSimGUI extends DTNSimUI {
 		
 		if (scen.getMap() != null ) { 
 			field.setMap(scen.getMap());
+		}
+
+		for (DTNHost host : world.getHosts()) {
+			MovementModel movement = host.getMovement();
+			if (movement.wantDrawTail()) {
+				NodeTrails trails = new NodeTrails(host);
+				field.addOverlayGraphic(trails);
+			}
 		}
 		
 		// if user closes the main window, call closeSim()

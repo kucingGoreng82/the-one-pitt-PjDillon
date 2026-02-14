@@ -235,6 +235,11 @@ public class PlayField extends JPanel {
 				PlayFieldGraphic.invScale(c.getY()));
 		return c;		
 	}
+
+	public void addOverlayGraphic(PlayFieldGraphic graphic){
+		this.overlayGraphics.add(graphic);
+		this.updateField();
+	}
 	
 	/**
 	 * Updates the playfields (graphical) size to match the world's size
